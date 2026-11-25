@@ -20,3 +20,4 @@ A imagem atende ao requisito de sistema operacional, mas o flavor `general.small
 | Recurso | Nome | ID | Data | Motivo |
 |---|---|---|---|---|
 | VM | `grupo-21-vm` | não anotado | 2026-11-25 | Flavor abaixo do mínimo exigido |
+| VM | `vm-k8s-grupo-21` (10.5.11.10) | não anotado | 2026-11-25 | Recriada com outra keypair |
