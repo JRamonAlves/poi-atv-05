@@ -1,0 +1,12 @@
+# Credenciais: nunca versionar
+*openrc*.sh
+clouds.yaml
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+kubeconfig*
+.env
+.env.*
+node_modules/
+__pycache__/
