@@ -10,7 +10,7 @@ cliente -> IP do LB:porta -> IP da VM:NodePort -> Service -> Pod
 ## Progresso
 
 - [ ] 1. Inventário e limpeza: [docs/01-inventario-e-limpeza.md](docs/01-inventario-e-limpeza.md)
-- [ ] 2. VM com Ubuntu 22.04/24.04, 4 vCPUs e 8 GB de RAM
+- [ ] 2. VM com Ubuntu 22.04/24.04, 4 vCPUs e 8 GB de RAM: [docs/02-vm.md](docs/02-vm.md)
 - [ ] 3. Cluster Kubernetes com Minikube
 - [ ] 4. Deploy das três aplicações, com justificativa dos workloads
 - [ ] 5. Exposição das aplicações

@@ -6,12 +6,11 @@
 |---|---|---|---|---|---|---|
 | `grupo-21-vm` | ubuntu-24.04 | 10.5.11.143 | general.small | grupo-21-key | Active / Running | 3 semanas |
 
-A imagem atende ao requisito de sistema operacional. Falta conferir se o flavor
-`general.small` tem 4 vCPUs e 8 GB de RAM.
+A imagem atende ao requisito de sistema operacional, mas o flavor `general.small`
+(1 vCPU, 2 GB) não atende ao mínimo de 4 vCPUs e 8 GB. Por isso a VM foi substituída.
 
 ## Pendente
 
-- [ ] vCPUs e RAM do flavor `general.small`
 - [ ] Load Balancer, listeners, pools e members existentes
 - [ ] Volumes, floating IPs e security groups
 - [ ] Quota disponível
@@ -20,3 +19,4 @@ A imagem atende ao requisito de sistema operacional. Falta conferir se o flavor
 
 | Recurso | Nome | ID | Data | Motivo |
 |---|---|---|---|---|
+| VM | `grupo-21-vm` | não anotado | 2026-11-25 | Flavor abaixo do mínimo exigido |
