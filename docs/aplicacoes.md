@@ -1,6 +1,7 @@
 # Aplicações: fatos que afetam o deploy
 
-Levantado do código da atividade 2 (`atv-02`).
+Código copiado do commit `7a7c2c1` do repositório da atividade 2
+(`2026-1-UFCG-POI/atv-02`) para [`apps/`](../apps), sem alterações.
 
 | | `api-cpu-bound` | `api-io-bound` | `api-memory-bound` |
 |---|---|---|---|

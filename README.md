@@ -20,7 +20,8 @@ cliente -> IP do LB:porta -> IP da VM:NodePort -> Service -> Pod
 
 ## Aplicações
 
-Vindas da atividade 2. Detalhes em [docs/aplicacoes.md](docs/aplicacoes.md).
+Vindas da atividade 2, com o código em [`apps/`](apps). Detalhes em
+[docs/aplicacoes.md](docs/aplicacoes.md).
 
 | Aplicação | Tecnologia | Porta padrão | Endpoint |
 |---|---|---|---|
