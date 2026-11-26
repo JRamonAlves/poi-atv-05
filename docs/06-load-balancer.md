@@ -22,10 +22,16 @@ uma porta já ocupada no mesmo LB, então não há risco de conflito com outros 
 
 Criados pelo Horizon (Network → Load Balancers → `poi-atividades` → Create Listener):
 
-| Listener | Protocolo | Porta no LB | Pool | Algoritmo | Member | Monitor |
-|---|---|---|---|---|---|---|
-| `grupo-21-cpu` | TCP | 21081 | `grupo-21-cpu-pool` | ROUND_ROBIN | 10.5.9.150:30081 | TCP |
-| `grupo-21-io` | TCP | 21082 | `grupo-21-io-pool` | ROUND_ROBIN | 10.5.9.150:30082 | TCP |
+| Listener | Protocolo | Porta no LB | Algoritmo | Member | Monitor |
+|---|---|---|---|---|---|
+| `api-cpu-bound-grupo-21` | TCP | 21081 | ROUND_ROBIN | 10.5.9.150:30081 | TCP |
+| `api-io-bound-grupo-21` | TCP | 21082 | ROUND_ROBIN | 10.5.9.150:30082 | TCP |
+| `api-memory-bound-grupo-21` | TCP | 21083 | ROUND_ROBIN | 10.5.9.150:30083 | TCP |
+
+Cada listener tem seu próprio pool, com um member (a VM) e um health monitor TCP.
+
+Estado após a criação: `api-cpu-bound-grupo-21` e `api-io-bound-grupo-21` ficaram
+`Online / Active`; `api-memory-bound-grupo-21` ainda estava `Pending Create`.
 
 Por que TCP: as aplicações não têm rota HTTP de saúde (a `api-io-bound` só tem um
 `POST`). O LB repassa a conexão, e o monitor só verifica se a porta aceita conexão.
