@@ -14,7 +14,7 @@ cliente -> IP do LB:porta -> IP da VM:NodePort -> Service -> Pod
 - [x] 3. Cluster Kubernetes com Minikube: [docs/03-cluster.md](docs/03-cluster.md)
 - [x] 4. Deploy das três aplicações, com justificativa dos workloads: [docs/04-deploy.md](docs/04-deploy.md)
 - [x] 5. Exposição das aplicações: [docs/05-exposicao.md](docs/05-exposicao.md)
-- [ ] 6. Load Balancer do OpenStack
+- [ ] 6. Load Balancer do OpenStack: [docs/06-load-balancer.md](docs/06-load-balancer.md)
 - [ ] 7. Acesso remoto validado pelo IP do LB
 - [ ] Formulário respondido
 
