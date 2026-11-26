@@ -36,3 +36,24 @@ minikube image ls | grep api-
 ```
 
 Resultado: `docker.io/library/api-memory-bound:1.0` disponível no cluster.
+
+### Demais imagens
+
+A `api-io-bound` usa uma cópia do Dockerfile da `api-memory-bound`; a
+`api-cpu-bound` já tinha o seu (`python:3.14-slim` com uvicorn na porta 8000).
+
+```bash
+cp apps/api-memory-bound/Dockerfile apps/api-memory-bound/.dockerignore apps/api-io-bound/
+minikube image build -t api-io-bound:1.0 apps/api-io-bound
+minikube image build -t api-cpu-bound:1.0 apps/api-cpu-bound
+minikube image ls | grep api-
+```
+
+| Imagem | Origem | Porta |
+|---|---|---|
+| `api-cpu-bound:1.0` | `apps/api-cpu-bound/Dockerfile` | 8000 |
+| `api-io-bound:1.0` | `apps/api-io-bound/Dockerfile` | 3000 |
+| `api-memory-bound:1.0` | `apps/api-memory-bound/Dockerfile` | 3000 |
+
+Como a tag não é `latest`, o padrão do Kubernetes é `imagePullPolicy: IfNotPresent`,
+e ele usa a imagem local sem tentar baixá-la.
