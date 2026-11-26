@@ -13,7 +13,7 @@ cliente -> IP do LB:porta -> IP da VM:NodePort -> Service -> Pod
 - [x] 2. VM com Ubuntu 22.04/24.04, 4 vCPUs e 8 GB de RAM: [docs/02-vm.md](docs/02-vm.md)
 - [x] 3. Cluster Kubernetes com Minikube: [docs/03-cluster.md](docs/03-cluster.md)
 - [x] 4. Deploy das três aplicações, com justificativa dos workloads: [docs/04-deploy.md](docs/04-deploy.md)
-- [ ] 5. Exposição das aplicações
+- [x] 5. Exposição das aplicações: [docs/05-exposicao.md](docs/05-exposicao.md)
 - [ ] 6. Load Balancer do OpenStack
 - [ ] 7. Acesso remoto validado pelo IP do LB
 - [ ] Formulário respondido
