@@ -12,3 +12,27 @@ gh repo clone JRamonAlves/poi-atv-05
 ```
 
 O token dá acesso à conta inteira; rodar `gh auth logout` ao fim da atividade.
+
+## 4.2 Imagens
+
+O nó do Minikube usa containerd, então as imagens são construídas direto no
+cluster com `minikube image build`. Não é preciso registry.
+
+### NestJS (`api-memory-bound` e `api-io-bound`)
+
+As duas usam o mesmo Dockerfile, de três etapas:
+
+1. **deps:** `bun install --production` (o projeto usa `bun.lock`).
+2. **build:** instala tudo e compila o TypeScript com `bun run build`.
+3. **final:** `node:24-slim` só com `node_modules` de produção e `dist/`, rodando
+   `node dist/main.js`, como o `start:prod` do projeto.
+
+O compilador e as dependências de desenvolvimento ficam fora da imagem final.
+
+```bash
+cd ~/poi-atv-05
+minikube image build -t api-memory-bound:1.0 apps/api-memory-bound
+minikube image ls | grep api-
+```
+
+Resultado: `docker.io/library/api-memory-bound:1.0` disponível no cluster.
