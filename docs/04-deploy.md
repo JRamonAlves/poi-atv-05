@@ -121,3 +121,32 @@ curl "http://localhost:30083/memory?valor=24"
 ```
 
 Resultado: rollout concluído e a API respondendo na VM.
+
+## 4.6 `api-io-bound`
+
+Manifesto: [`k8s/api-io-bound.yaml`](../k8s/api-io-bound.yaml).
+
+- **Deployment, 1 réplica, porta 3000, NodePort 30082, probe TCP.**
+- **`FILE_OUTPUT_DIR=/data`** num volume **`emptyDir`**: uma pasta no disco do nó que vive
+  enquanto o pod existir. Os arquivos somem se o pod for recriado, o que é coerente
+  com a escolha de Deployment (seção 4.3). Fora de um volume, a escrita iria para a camada
+  gravável do container (overlay), menos representativa de um disco real.
+- **`sizeLimit: 2Gi`:** o disco da VM tem só 17 GB livres. Passando de 2 GiB, o
+  kubelet remove o pod e o Deployment cria outro, com a pasta vazia.
+- **Limite de memória de 512 MiB:** a aplicação escreve em blocos de 64 KiB e usa pouca memória.
+
+```bash
+kubectl apply -f k8s/api-io-bound.yaml
+kubectl rollout status deployment/api-io-bound
+curl -X POST "http://localhost:30082/write?valor=20"
+```
+
+Resultado: rollout concluído e a API respondendo na VM.
+
+## 4.7 Resumo
+
+| Aplicação | Workload | Réplicas | Porta do container | NodePort |
+|---|---|---|---|---|
+| `api-cpu-bound` | Deployment | 1 | 8000 | 30081 |
+| `api-io-bound` | Deployment | 1 | 3000 | 30082 |
+| `api-memory-bound` | Deployment | 1 | 3000 | 30083 |
