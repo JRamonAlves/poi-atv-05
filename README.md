@@ -14,9 +14,17 @@ cliente -> IP do LB:porta -> IP da VM:NodePort -> Service -> Pod
 - [x] 3. Cluster Kubernetes com Minikube: [docs/03-cluster.md](docs/03-cluster.md)
 - [x] 4. Deploy das três aplicações, com justificativa dos workloads: [docs/04-deploy.md](docs/04-deploy.md)
 - [x] 5. Exposição das aplicações: [docs/05-exposicao.md](docs/05-exposicao.md)
-- [ ] 6. Load Balancer do OpenStack: [docs/06-load-balancer.md](docs/06-load-balancer.md)
-- [ ] 7. Acesso remoto validado pelo IP do LB
+- [x] 6. Load Balancer do OpenStack: [docs/06-load-balancer.md](docs/06-load-balancer.md)
+- [x] 7. Acesso remoto validado pelo IP do LB: [docs/07-validacao.md](docs/07-validacao.md)
 - [ ] Formulário respondido
+
+## Acesso
+
+| Aplicação | Endereço | Exemplo |
+|---|---|---|
+| `api-cpu-bound` | `http://150.165.85.77:21081` | `curl "http://150.165.85.77:21081/primes/count?limit=1000000"` |
+| `api-io-bound` | `http://150.165.85.77:21082` | `curl -X POST "http://150.165.85.77:21082/write?valor=20"` |
+| `api-memory-bound` | `http://150.165.85.77:21083` | `curl "http://150.165.85.77:21083/memory?valor=24"` |
 
 ## Aplicações
 

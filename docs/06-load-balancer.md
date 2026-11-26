@@ -30,8 +30,8 @@ Criados pelo Horizon (Network → Load Balancers → `poi-atividades` → Create
 
 Cada listener tem seu próprio pool, com um member (a VM) e um health monitor TCP.
 
-Estado após a criação: `api-cpu-bound-grupo-21` e `api-io-bound-grupo-21` ficaram
-`Online / Active`; `api-memory-bound-grupo-21` ainda estava `Pending Create`.
+Logo após a criação, `api-memory-bound-grupo-21` aparecia como `Pending Create`, e os
+outros dois já estavam `Online / Active`. Os três responderam no teste externo (seção 7).
 
 Por que TCP: as aplicações não têm rota HTTP de saúde (a `api-io-bound` só tem um
 `POST`). O LB repassa a conexão, e o monitor só verifica se a porta aceita conexão.
