@@ -24,3 +24,23 @@ docker run --rm hello-world
 ```
 
 Resultado: `hello-world` rodou com sucesso, sem `sudo`.
+
+## 3.2 kubectl e Minikube
+
+```bash
+# kubectl
+curl -LO "https://dl.k8s.io/release/$(curl -Ls https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+sudo install -m 0755 kubectl /usr/local/bin/kubectl && rm kubectl
+
+# minikube
+curl -LO https://github.com/kubernetes/minikube/releases/latest/download/minikube-linux-amd64
+sudo install minikube-linux-amd64 /usr/local/bin/minikube && rm minikube-linux-amd64
+```
+
+Versões instaladas:
+
+| Ferramenta | Versão |
+|---|---|
+| kubectl (cliente) | v1.37.3 (Kustomize v5.8.1) |
+| minikube | v1.39.0 (commit 7a9f6a8) |
+| Docker | 29.1.3 (pacote `docker.io` do Ubuntu 24.04) |
