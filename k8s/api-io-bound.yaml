@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-io-bound
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-io-bound
+  template:
+    metadata:
+      labels:
+        app: api-io-bound
+    spec:
+      containers:
+        - name: api-io-bound
+          image: api-io-bound:1.0
+          env:
+            - name: FILE_OUTPUT_DIR
+              value: /data
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-io-bound
+spec:
+  type: NodePort
+  selector:
+    app: api-io-bound
+  ports:
+    - port: 3000
+      targetPort: 3000
+      nodePort: 30082
