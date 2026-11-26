@@ -25,6 +25,7 @@ Criados pelo Horizon (Network → Load Balancers → `poi-atividades` → Create
 | Listener | Protocolo | Porta no LB | Pool | Algoritmo | Member | Monitor |
 |---|---|---|---|---|---|---|
 | `grupo-21-cpu` | TCP | 21081 | `grupo-21-cpu-pool` | ROUND_ROBIN | 10.5.9.150:30081 | TCP |
+| `grupo-21-io` | TCP | 21082 | `grupo-21-io-pool` | ROUND_ROBIN | 10.5.9.150:30082 | TCP |
 
 Por que TCP: as aplicações não têm rota HTTP de saúde (a `api-io-bound` só tem um
 `POST`). O LB repassa a conexão, e o monitor só verifica se a porta aceita conexão.
