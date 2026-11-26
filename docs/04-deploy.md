@@ -75,3 +75,32 @@ StatefulSet acrescenta: nome fixo por réplica e volume próprio que sobrevive �
 Alternativa considerada: StatefulSet para a `api-io-bound`, que grava em disco.
 Foi descartada porque perder esses arquivos quando o pod é recriado não afeta o
 funcionamento da aplicação.
+
+## 4.4 `api-cpu-bound`
+
+Manifesto: [`k8s/api-cpu-bound.yaml`](../k8s/api-cpu-bound.yaml).
+
+- **Deployment, 1 réplica:** suficiente para o estudo. Com 2, haveria dois cálculos
+  em paralelo (o uvicorn usa um núcleo por processo) e tolerância à queda de um pod.
+- **Recursos:** pede 500m de CPU e 256 MiB e é limitado a 1 CPU e 1 GiB. Um `limit`
+  alto, que estoura a memória, mata só esse pod, que é reiniciado.
+- **`readinessProbe` em `/docs`:** o Service só envia tráfego quando a API responde.
+- **Service NodePort 30081:** a porta publicada na VM pelo `minikube start`.
+
+```bash
+kubectl apply -f k8s/api-cpu-bound.yaml
+kubectl rollout status deployment/api-cpu-bound
+kubectl get pods -l app=api-cpu-bound
+kubectl get svc api-cpu-bound
+curl "http://localhost:30081/primes/count?limit=1000000"
+```
+
+```console
+$ kubectl get svc api-cpu-bound
+NAME            TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+api-cpu-bound   NodePort   10.104.142.86   <none>        8000:30081/TCP   1s
+```
+
+Um `curl` logo após o `apply` recebeu `Connection reset by peer`: o pod ainda
+estava `Pending`, e o Service não tinha para onde enviar a requisição. Depois do
+`rollout status`, a API respondeu na VM.
