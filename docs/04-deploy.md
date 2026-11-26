@@ -104,3 +104,20 @@ api-cpu-bound   NodePort   10.104.142.86   <none>        8000:30081/TCP   1s
 Um `curl` logo após o `apply` recebeu `Connection reset by peer`: o pod ainda
 estava `Pending`, e o Service não tinha para onde enviar a requisição. Depois do
 `rollout status`, a API respondeu na VM.
+
+## 4.5 `api-memory-bound`
+
+Manifesto: [`k8s/api-memory-bound.yaml`](../k8s/api-memory-bound.yaml).
+
+- **Deployment, 1 réplica, porta 3000 (NestJS), NodePort 30083.**
+- **`readinessProbe` TCP:** a aplicação não tem rota de saúde. Basta a porta aceitar conexão.
+- **Limite de 1 GiB:** `valor=29` (512 MiB) cabe. `valor=30` (1 GiB) excede o limite, e o
+  kernel mata o container (`OOMKilled`), que o Kubernetes reinicia sem afetar o resto do nó.
+
+```bash
+kubectl apply -f k8s/api-memory-bound.yaml
+kubectl rollout status deployment/api-memory-bound
+curl "http://localhost:30083/memory?valor=24"
+```
+
+Resultado: rollout concluído e a API respondendo na VM.
