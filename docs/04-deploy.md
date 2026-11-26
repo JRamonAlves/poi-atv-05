@@ -57,3 +57,21 @@ minikube image ls | grep api-
 
 Como a tag não é `latest`, o padrão do Kubernetes é `imagePullPolicy: IfNotPresent`,
 e ele usa a imagem local sem tentar baixá-la.
+
+## 4.3 Escolha dos workloads
+
+As três aplicações usam **Deployment**.
+
+| Aplicação | Workload | Justificativa |
+|---|---|---|
+| `api-cpu-bound` | Deployment | Sem estado: calcula e responde |
+| `api-memory-bound` | Deployment | Sem estado: a memória alocada é liberada após a requisição |
+| `api-io-bound` | Deployment | Os arquivos gravados são só efeito da carga; nenhuma requisição os lê depois |
+
+O Deployment mantém o número desejado de réplicas, recria pods que falham e faz
+atualizações graduais (rolling update). Nenhuma das aplicações precisa do que um
+StatefulSet acrescenta: nome fixo por réplica e volume próprio que sobrevive à troca do pod.
+
+Alternativa considerada: StatefulSet para a `api-io-bound`, que grava em disco.
+Foi descartada porque perder esses arquivos quando o pod é recriado não afeta o
+funcionamento da aplicação.
