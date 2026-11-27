@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: api-io-bound
-          image: api-io-bound:1.0
+          image: jramonalves/api-io-bound:1.0
           env:
             - name: FILE_OUTPUT_DIR
               value: /data

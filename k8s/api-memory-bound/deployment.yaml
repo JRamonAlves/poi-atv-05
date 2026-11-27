@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: api-memory-bound
-          image: api-memory-bound:1.0
+          image: jramonalves/api-memory-bound:1.0
           ports:
             - containerPort: 3000
           resources:
