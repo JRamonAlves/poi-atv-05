@@ -2,8 +2,7 @@
 
 ## 5.1 Services NodePort
 
-Cada aplicação tem um Service `NodePort` no mesmo manifesto do seu Deployment
-(`k8s/*.yaml`). Com o driver Docker do Minikube, o NodePort abre no IP do nó
+Cada aplicação tem um Service `NodePort` em `k8s/<aplicação>/service.yaml`. Com o driver Docker do Minikube, o NodePort abre no IP do nó
 (`192.168.49.2`). O `--ports` do `minikube start` publica essas portas no IP da VM
 (seção 3.3).
 

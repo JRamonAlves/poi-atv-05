@@ -78,7 +78,8 @@ funcionamento da aplicação.
 
 ## 4.4 `api-cpu-bound`
 
-Manifesto: [`k8s/api-cpu-bound.yaml`](../k8s/api-cpu-bound.yaml).
+Manifestos: [`k8s/api-cpu-bound/deployment.yaml`](../k8s/api-cpu-bound/deployment.yaml) (configuração)
+e [`k8s/api-cpu-bound/service.yaml`](../k8s/api-cpu-bound/service.yaml) (exposição).
 
 - **Deployment, 1 réplica:** suficiente para o estudo. Com 2, haveria dois cálculos
   em paralelo (o uvicorn usa um núcleo por processo) e tolerância à queda de um pod.
@@ -88,7 +89,7 @@ Manifesto: [`k8s/api-cpu-bound.yaml`](../k8s/api-cpu-bound.yaml).
 - **Service NodePort 30081:** a porta publicada na VM pelo `minikube start`.
 
 ```bash
-kubectl apply -f k8s/api-cpu-bound.yaml
+kubectl apply -f k8s/api-cpu-bound/
 kubectl rollout status deployment/api-cpu-bound
 kubectl get pods -l app=api-cpu-bound
 kubectl get svc api-cpu-bound
@@ -107,7 +108,8 @@ estava `Pending`, e o Service não tinha para onde enviar a requisição. Depois
 
 ## 4.5 `api-memory-bound`
 
-Manifesto: [`k8s/api-memory-bound.yaml`](../k8s/api-memory-bound.yaml).
+Manifestos: [`k8s/api-memory-bound/deployment.yaml`](../k8s/api-memory-bound/deployment.yaml) (configuração)
+e [`k8s/api-memory-bound/service.yaml`](../k8s/api-memory-bound/service.yaml) (exposição).
 
 - **Deployment, 1 réplica, porta 3000 (NestJS), NodePort 30083.**
 - **`readinessProbe` TCP:** a aplicação não tem rota de saúde. Basta a porta aceitar conexão.
@@ -115,7 +117,7 @@ Manifesto: [`k8s/api-memory-bound.yaml`](../k8s/api-memory-bound.yaml).
   kernel mata o container (`OOMKilled`), que o Kubernetes reinicia sem afetar o resto do nó.
 
 ```bash
-kubectl apply -f k8s/api-memory-bound.yaml
+kubectl apply -f k8s/api-memory-bound/
 kubectl rollout status deployment/api-memory-bound
 curl "http://localhost:30083/memory?valor=24"
 ```
@@ -124,7 +126,8 @@ Resultado: rollout concluído e a API respondendo na VM.
 
 ## 4.6 `api-io-bound`
 
-Manifesto: [`k8s/api-io-bound.yaml`](../k8s/api-io-bound.yaml).
+Manifestos: [`k8s/api-io-bound/deployment.yaml`](../k8s/api-io-bound/deployment.yaml) (configuração)
+e [`k8s/api-io-bound/service.yaml`](../k8s/api-io-bound/service.yaml) (exposição).
 
 - **Deployment, 1 réplica, porta 3000, NodePort 30082, probe TCP.**
 - **`FILE_OUTPUT_DIR=/data`** num volume **`emptyDir`**: uma pasta no disco do nó que vive
@@ -136,7 +139,7 @@ Manifesto: [`k8s/api-io-bound.yaml`](../k8s/api-io-bound.yaml).
 - **Limite de memória de 512 MiB:** a aplicação escreve em blocos de 64 KiB e usa pouca memória.
 
 ```bash
-kubectl apply -f k8s/api-io-bound.yaml
+kubectl apply -f k8s/api-io-bound/
 kubectl rollout status deployment/api-io-bound
 curl -X POST "http://localhost:30082/write?valor=20"
 ```
@@ -150,3 +153,22 @@ Resultado: rollout concluído e a API respondendo na VM.
 | `api-cpu-bound` | Deployment | 1 | 8000 | 30081 |
 | `api-io-bound` | Deployment | 1 | 3000 | 30082 |
 | `api-memory-bound` | Deployment | 1 | 3000 | 30083 |
+
+## 4.8 Separação dos manifestos
+
+No início, cada aplicação tinha um único arquivo com o Deployment e o Service. Depois
+eles foram separados em `deployment.yaml` (configuração) e `service.yaml` (exposição):
+
+```bash
+for app in api-cpu-bound api-io-bound api-memory-bound; do
+  mkdir -p k8s/$app
+  awk -v d=k8s/$app/deployment.yaml -v s=k8s/$app/service.yaml \
+    'BEGIN{f=d} /^---$/{f=s; next} {print > f}' k8s/$app.yaml
+  git rm -q k8s/$app.yaml
+done
+kubectl apply -R -f k8s/
+```
+
+Os seis objetos ficaram `unchanged`: a separação não alterou o cluster.
+
+Para aplicar tudo de uma vez: `kubectl apply -R -f k8s/`.
