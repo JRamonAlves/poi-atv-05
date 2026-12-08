@@ -172,3 +172,30 @@ kubectl apply -R -f k8s/
 Os seis objetos ficaram `unchanged`: a separação não alterou o cluster.
 
 Para aplicar tudo de uma vez: `kubectl apply -R -f k8s/`.
+
+## 4.9 Imagens no Docker Hub
+
+As imagens foram publicadas no Docker Hub, e os Deployments passaram a usá-las.
+
+```bash
+docker login -u jramonalves        # com um token de acesso (Read & Write)
+for app in api-cpu-bound api-io-bound api-memory-bound; do
+  docker build -t jramonalves/$app:1.0 apps/$app
+  docker push jramonalves/$app:1.0
+done
+
+for app in api-cpu-bound api-io-bound api-memory-bound; do
+  sed -i "s|image: $app:1.0|image: jramonalves/$app:1.0|" k8s/$app/deployment.yaml
+done
+kubectl apply -R -f k8s/
+```
+
+| Aplicação | Imagem |
+|---|---|
+| `api-cpu-bound` | [`jramonalves/api-cpu-bound:1.0`](https://hub.docker.com/r/jramonalves/api-cpu-bound) |
+| `api-io-bound` | [`jramonalves/api-io-bound:1.0`](https://hub.docker.com/r/jramonalves/api-io-bound) |
+| `api-memory-bound` | [`jramonalves/api-memory-bound:1.0`](https://hub.docker.com/r/jramonalves/api-memory-bound) |
+
+O `apply` marcou os três Deployments como `configured`, e os Services como
+`unchanged`. Cada rollout substituiu o pod antigo por um novo, que baixou a imagem
+do Docker Hub.
