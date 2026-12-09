@@ -1,0 +1,74 @@
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: api-cpu-bound
+  labels:
+    politica: v2-recreate
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api-cpu-bound
+  updatePolicy:
+    updateMode: "Recreate"
+    minReplicas: 1
+  resourcePolicy:
+    containerPolicies:
+      - containerName: "*"
+        controlledResources: ["cpu", "memory"]
+        minAllowed:
+          cpu: 100m
+          memory: 128Mi
+        maxAllowed:
+          cpu: "1"
+          memory: 1Gi
+---
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: api-io-bound
+  labels:
+    politica: v2-recreate
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api-io-bound
+  updatePolicy:
+    updateMode: "Recreate"
+    minReplicas: 1
+  resourcePolicy:
+    containerPolicies:
+      - containerName: "*"
+        controlledResources: ["cpu", "memory"]
+        minAllowed:
+          cpu: 100m
+          memory: 128Mi
+        maxAllowed:
+          cpu: "1"
+          memory: 1Gi
+---
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: api-memory-bound
+  labels:
+    politica: v2-recreate
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api-memory-bound
+  updatePolicy:
+    updateMode: "Recreate"
+    minReplicas: 1
+  resourcePolicy:
+    containerPolicies:
+      - containerName: "*"
+        controlledResources: ["cpu", "memory"]
+        minAllowed:
+          cpu: 100m
+          memory: 128Mi
+        maxAllowed:
+          cpu: "1"
+          memory: 1Gi
