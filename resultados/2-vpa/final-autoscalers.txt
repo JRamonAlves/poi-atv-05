@@ -1,0 +1,4 @@
+NAME                                                        MODE       CPU    MEM         PROVIDED   AGE     MINREPLICAS   OOMSECONDS
+verticalpodautoscaler.autoscaling.k8s.io/api-cpu-bound      Recreate   1      351198544   True       7m39s   1             
+verticalpodautoscaler.autoscaling.k8s.io/api-io-bound       Recreate   100m   250Mi       True       7m38s   1             
+verticalpodautoscaler.autoscaling.k8s.io/api-memory-bound   Recreate   1      476450463   True       7m38s   1             

@@ -1,0 +1,5 @@
+[00:27:57] 0-base: restaurando o estado inicial
+[00:28:27] 0-base: aquecimento de 30 s
+[00:28:57] 0-base: carga iniciada
+[00:35:08] 0-base: carga encerrada; observando a volta por 60 s
+[00:36:10] 0-base: concluído

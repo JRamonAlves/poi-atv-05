@@ -1,0 +1,9 @@
+[00:44:40] 2-vpa: restaurando o estado inicial
+[00:45:15] 2-vpa: aplicando autoscaling/vpa/vpa.yaml
+verticalpodautoscaler.autoscaling.k8s.io/api-cpu-bound created
+verticalpodautoscaler.autoscaling.k8s.io/api-io-bound created
+verticalpodautoscaler.autoscaling.k8s.io/api-memory-bound created
+[00:45:16] 2-vpa: aquecimento de 30 s
+[00:45:46] 2-vpa: carga iniciada
+[00:51:51] 2-vpa: carga encerrada; observando a volta por 60 s
+[00:52:55] 2-vpa: concluído

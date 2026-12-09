@@ -1,0 +1,9 @@
+[00:36:10] 1-hpa: restaurando o estado inicial
+[00:36:55] 1-hpa: aplicando autoscaling/hpa/hpa.yaml
+horizontalpodautoscaler.autoscaling/api-cpu-bound created
+horizontalpodautoscaler.autoscaling/api-io-bound created
+horizontalpodautoscaler.autoscaling/api-memory-bound created
+[00:36:55] 1-hpa: aquecimento de 30 s
+[00:37:25] 1-hpa: carga iniciada
+[00:43:38] 1-hpa: carga encerrada; observando a volta por 60 s
+[00:44:40] 1-hpa: concluído

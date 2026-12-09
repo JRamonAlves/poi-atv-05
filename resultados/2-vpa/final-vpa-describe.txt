@@ -1,0 +1,160 @@
+Name:         api-cpu-bound
+Namespace:    default
+Labels:       politica=vpa
+Annotations:  <none>
+API Version:  autoscaling.k8s.io/v1
+Kind:         VerticalPodAutoscaler
+Metadata:
+  Creation Timestamp:  2026-12-09T00:45:15Z
+  Generation:          1
+  Resource Version:    967915
+  UID:                 56cc543e-74a7-4515-a581-8df9e7437f1a
+Spec:
+  Resource Policy:
+    Container Policies:
+      Container Name:  *
+      Controlled Resources:
+        cpu
+        memory
+      Max Allowed:
+        Cpu:     1
+        Memory:  1Gi
+      Min Allowed:
+        Cpu:     100m
+        Memory:  128Mi
+  Target Ref:
+    API Version:  apps/v1
+    Kind:         Deployment
+    Name:         api-cpu-bound
+  Update Policy:
+    Min Replicas:  1
+    Update Mode:   Recreate
+Status:
+  Conditions:
+    Last Transition Time:  2026-12-09T00:46:14Z
+    Status:                True
+    Type:                  RecommendationProvided
+  Observed Generation:     1
+  Recommendation:
+    Container Recommendations:
+      Container Name:  api-cpu-bound
+      Lower Bound:
+        Cpu:     558m
+        Memory:  250Mi
+      Target:
+        Cpu:     1
+        Memory:  351198544
+      Uncapped Target:
+        Cpu:     1038m
+        Memory:  351198544
+      Upper Bound:
+        Cpu:     1
+        Memory:  1Gi
+
+
+Name:         api-io-bound
+Namespace:    default
+Labels:       politica=vpa
+Annotations:  <none>
+API Version:  autoscaling.k8s.io/v1
+Kind:         VerticalPodAutoscaler
+Metadata:
+  Creation Timestamp:  2026-12-09T00:45:16Z
+  Generation:          1
+  Resource Version:    967791
+  UID:                 692e3fc8-d4fa-433a-9a86-31ceb5d151fc
+Spec:
+  Resource Policy:
+    Container Policies:
+      Container Name:  *
+      Controlled Resources:
+        cpu
+        memory
+      Max Allowed:
+        Cpu:     1
+        Memory:  1Gi
+      Min Allowed:
+        Cpu:     100m
+        Memory:  128Mi
+  Target Ref:
+    API Version:  apps/v1
+    Kind:         Deployment
+    Name:         api-io-bound
+  Update Policy:
+    Min Replicas:  1
+    Update Mode:   Recreate
+Status:
+  Conditions:
+    Last Transition Time:  2026-12-09T00:46:14Z
+    Status:                True
+    Type:                  RecommendationProvided
+  Observed Generation:     1
+  Recommendation:
+    Container Recommendations:
+      Container Name:  api-io-bound
+      Lower Bound:
+        Cpu:     100m
+        Memory:  250Mi
+      Target:
+        Cpu:     100m
+        Memory:  250Mi
+      Uncapped Target:
+        Cpu:     78m
+        Memory:  250Mi
+      Upper Bound:
+        Cpu:     1
+        Memory:  1Gi
+
+
+Name:         api-memory-bound
+Namespace:    default
+Labels:       politica=vpa
+Annotations:  <none>
+API Version:  autoscaling.k8s.io/v1
+Kind:         VerticalPodAutoscaler
+Metadata:
+  Creation Timestamp:  2026-12-09T00:45:16Z
+  Generation:          1
+  Resource Version:    967914
+  UID:                 44dbe8bc-62c4-4fc9-bbbe-ff630f17691e
+Spec:
+  Resource Policy:
+    Container Policies:
+      Container Name:  *
+      Controlled Resources:
+        cpu
+        memory
+      Max Allowed:
+        Cpu:     1
+        Memory:  1Gi
+      Min Allowed:
+        Cpu:     100m
+        Memory:  128Mi
+  Target Ref:
+    API Version:  apps/v1
+    Kind:         Deployment
+    Name:         api-memory-bound
+  Update Policy:
+    Min Replicas:  1
+    Update Mode:   Recreate
+Status:
+  Conditions:
+    Last Transition Time:  2026-12-09T00:46:14Z
+    Status:                True
+    Type:                  RecommendationProvided
+  Observed Generation:     1
+  Recommendation:
+    Container Recommendations:
+      Container Name:  api-memory-bound
+      Lower Bound:
+        Cpu:     557m
+        Memory:  264433453
+      Target:
+        Cpu:     1
+        Memory:  476450463
+      Uncapped Target:
+        Cpu:     1737m
+        Memory:  476450463
+      Upper Bound:
+        Cpu:     1
+        Memory:  1Gi

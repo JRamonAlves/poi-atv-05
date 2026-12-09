@@ -1,0 +1,33 @@
+LAST SEEN   TYPE      REASON              OBJECT                                   MESSAGE
+8m9s        Normal    SuccessfulCreate    replicaset/api-cpu-bound-5fd46bc749      Created pod: api-cpu-bound-5fd46bc749-zdffv
+8m9s        Normal    ScalingReplicaSet   deployment/api-memory-bound              Scaled up replica set api-memory-bound-78679bd644 from 0 to 1
+8m9s        Normal    ScalingReplicaSet   deployment/api-io-bound                  Scaled up replica set api-io-bound-69569f5c99 from 0 to 1
+8m9s        Normal    SuccessfulCreate    replicaset/api-io-bound-69569f5c99       Created pod: api-io-bound-69569f5c99-twf8d
+8m9s        Normal    ScalingReplicaSet   deployment/api-cpu-bound                 Scaled up replica set api-cpu-bound-5fd46bc749 from 0 to 1
+8m8s        Normal    Scheduled           pod/api-memory-bound-78679bd644-xkkmb    Successfully assigned default/api-memory-bound-78679bd644-xkkmb to minikube
+8m8s        Normal    SuccessfulCreate    replicaset/api-memory-bound-78679bd644   Created pod: api-memory-bound-78679bd644-xkkmb
+8m8s        Normal    Scheduled           pod/api-cpu-bound-5fd46bc749-zdffv       Successfully assigned default/api-cpu-bound-5fd46bc749-zdffv to minikube
+8m8s        Normal    Scheduled           pod/api-io-bound-69569f5c99-twf8d        Successfully assigned default/api-io-bound-69569f5c99-twf8d to minikube
+8m1s        Normal    Pulled              pod/api-io-bound-69569f5c99-twf8d        Container image "jramonalves/api-io-bound:1.0" already present on machine and can be accessed by the pod
+8m1s        Normal    Pulled              pod/api-cpu-bound-5fd46bc749-zdffv       Container image "jramonalves/api-cpu-bound:1.0" already present on machine and can be accessed by the pod
+8m1s        Normal    Pulled              pod/api-memory-bound-78679bd644-xkkmb    Container image "jramonalves/api-memory-bound:1.0" already present on machine and can be accessed by the pod
+8m          Normal    Created             pod/api-cpu-bound-5fd46bc749-zdffv       Container created
+8m          Normal    Created             pod/api-memory-bound-78679bd644-xkkmb    Container created
+7m59s       Normal    Created             pod/api-io-bound-69569f5c99-twf8d        Container created
+7m58s       Normal    Started             pod/api-memory-bound-78679bd644-xkkmb    Container started
+7m57s       Normal    Started             pod/api-cpu-bound-5fd46bc749-zdffv       Container started
+7m57s       Warning   Unhealthy           pod/api-memory-bound-78679bd644-xkkmb    Readiness probe failed: dial tcp 10.244.0.16:3000: connect: connection refused
+7m57s       Normal    Started             pod/api-io-bound-69569f5c99-twf8d        Container started
+7m56s       Warning   Unhealthy           pod/api-io-bound-69569f5c99-twf8d        Readiness probe failed: dial tcp 10.244.0.15:3000: connect: connection refused
+7m56s       Warning   Unhealthy           pod/api-cpu-bound-5fd46bc749-zdffv       Readiness probe failed: Get "http://10.244.0.14:8000/docs": dial tcp 10.244.0.14:8000: connect: connection refused
+7m46s       Normal    ScalingReplicaSet   deployment/api-memory-bound              Scaled down replica set api-memory-bound-65f7577444 from 1 to 0
+7m46s       Normal    Killing             pod/api-memory-bound-65f7577444-z5kht    Stopping container api-memory-bound
+7m46s       Normal    SuccessfulDelete    replicaset/api-memory-bound-65f7577444   Deleted pod: api-memory-bound-65f7577444-z5kht
+7m45s       Normal    Killing             pod/api-io-bound-5756b5bc9-qzx9t         Stopping container api-io-bound
+7m45s       Normal    ScalingReplicaSet   deployment/api-io-bound                  Scaled down replica set api-io-bound-5756b5bc9 from 1 to 0
+7m45s       Normal    SuccessfulDelete    replicaset/api-io-bound-5756b5bc9        Deleted pod: api-io-bound-5756b5bc9-qzx9t
+7m45s       Normal    ScalingReplicaSet   deployment/api-cpu-bound                 Scaled down replica set api-cpu-bound-54bcbd6549 from 1 to 0
+7m44s       Normal    SuccessfulDelete    replicaset/api-cpu-bound-54bcbd6549      Deleted pod: api-cpu-bound-54bcbd6549-6llcm
+7m44s       Normal    Killing             pod/api-cpu-bound-54bcbd6549-6llcm       Stopping container api-cpu-bound
+7m43s       Warning   Unhealthy           pod/api-cpu-bound-54bcbd6549-6llcm       Readiness probe failed: Get "http://10.244.0.6:8000/docs": dial tcp 10.244.0.6:8000: connect: connection refused
+7m13s       Warning   Unhealthy           pod/api-io-bound-5756b5bc9-qzx9t         Readiness probe failed: dial tcp 10.244.0.7:3000: connect: connection refused
