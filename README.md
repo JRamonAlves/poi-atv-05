@@ -18,6 +18,13 @@ cliente -> IP do LB:porta -> IP da VM:NodePort -> Service -> Pod
 - [x] 7. Acesso remoto validado pelo IP do LB: [docs/07-validacao.md](docs/07-validacao.md)
 - [ ] Formulário respondido
 
+### Atividade 5.2
+
+- [x] metrics-server e VPA instalados: [docs/08-autoscaling.md](docs/08-autoscaling.md)
+- [x] Políticas de HPA e VPA
+- [ ] Experimentos e coleta de métricas
+- [ ] Gráficos, análise e conclusões
+
 ## Acesso
 
 | Aplicação | Endereço | Exemplo |
