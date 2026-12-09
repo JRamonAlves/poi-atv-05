@@ -206,8 +206,8 @@ superior; tracejado: request do pod em execução):
 
 ### HPA
 
-- **`api-cpu-bound`:** foi o maior ganho do HPA. A CPU chegou a 74% do request aos ~20 s
-  de carga, e o HPA subiu para 2 réplicas aos ~45 s e para 3 aos ~65 s. No pico, a vazão
+- **`api-cpu-bound`:** foi o maior ganho do HPA. Aos ~23 s de carga, a CPU estava em 74% do request, e o HPA pediu
+  2 réplicas; aos ~44 s, com 174%, pediu 3. As réplicas ficaram prontas aos ~45 s e ~65 s. No pico, a vazão
   foi 2,5 vezes a da linha de base (3,52 contra 1,43 req/s), e o p95 caiu de 11,8 s para
   5,3 s. O uvicorn usa um só processo, e cada pod fica preso a 1 CPU (o limit). Só mais
   pods aumentam a capacidade. Mesmo com 3 réplicas, a utilização seguiu acima de 100% do
@@ -223,8 +223,8 @@ superior; tracejado: request do pod em execução):
 
 ### VPA
 
-- **Recomendações:** o recommender gerou a primeira recomendação cerca de 30 s depois de
-  criado o VPA. Para `api-cpu-bound` e `api-memory-bound`, o alvo de CPU foi direto ao
+- **Recomendações:** o recommender gerou a primeira recomendação cerca de 1 minuto depois
+  de criado o VPA (26 s após o início da carga). Para `api-cpu-bound` e `api-memory-bound`, o alvo de CPU foi direto ao
   máximo permitido (1 CPU), porque as duas usavam toda a CPU disponível. Para a
   `api-io-bound`, o VPA **reduziu** a CPU para o mínimo (100m) e aumentou a memória para
   250Mi.
