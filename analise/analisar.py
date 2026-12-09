@@ -61,7 +61,7 @@ def app_do_pod(pod):
 def carregar(cen):
     d = RES / cen
     with gzip.open(d / "k6.csv.gz", "rt") as f:
-        k6 = pd.read_csv(f, usecols=["metric_name", "timestamp", "metric_value", "scenario"])
+        k6 = pd.read_csv(f, usecols=["metric_name", "timestamp", "metric_value", "scenario", "status"])
     k6 = k6[k6.metric_name.isin(["http_req_duration", "http_req_failed"])]
     t0 = k6.timestamp.min()
     k6["t"] = k6.timestamp - t0
@@ -92,7 +92,7 @@ def carregar(cen):
 
 def series(dados, app):
     k6 = dados["k6"]
-    dur = k6[(k6.app == app) & (k6.metric_name == "http_req_duration") & (k6.t < 360)].copy()
+    dur = k6[(k6.app == app) & (k6.metric_name == "http_req_duration") & (k6.t < 360) & (k6.status == 200)].copy()
     dur["j"] = (dur.t // JANELA) * JANELA
     g = dur.groupby("j").metric_value
     lat = pd.DataFrame({"p95": g.quantile(0.95) / 1000, "rps": g.size() / JANELA})
@@ -109,9 +109,10 @@ def series(dados, app):
 def resumo(dados, cen, app):
     k6 = dados["k6"]
     sel = k6[k6.app == app]
-    dur = sel[sel.metric_name == "http_req_duration"]
-    fal = sel[sel.metric_name == "http_req_failed"]
-    duracao = dur.t.max() - dur.t.min() + 1
+    todas = sel[sel.metric_name == "http_req_duration"]
+    dur = todas[todas.status == 200]
+    falhas = todas[todas.status != 200]
+    duracao = 360
     pico = dur[(dur.t >= PICO[0]) & (dur.t < PICO[1])]
     top = dados["top"]
     em_carga = top[(top.app == app) & (top.t >= 0) & (top.t <= 360)] if not top.empty else top
@@ -124,7 +125,9 @@ def resumo(dados, cen, app):
     ms = dur.metric_value
     return {
         "aplicação": app, "cenário": CENARIOS[cen],
-        "requisições": len(dur),
+        "respostas 200": len(dur),
+        "falhas": len(falhas),
+        "segundos com falha": falhas.t.nunique(),
         "vazão média (req/s)": round(len(dur) / duracao, 2),
         "vazão no pico (req/s)": round(len(pico) / (PICO[1] - PICO[0]), 2),
         "latência média (ms)": round(ms.mean(), 1),
@@ -132,7 +135,6 @@ def resumo(dados, cen, app):
         "p95 (ms)": round(ms.quantile(0.95), 1),
         "p99 (ms)": round(ms.quantile(0.99), 1),
         "p95 no pico (ms)": round(pico.metric_value.quantile(0.95), 1) if len(pico) else float("nan"),
-        "erros (%)": round(100 * fal.metric_value.mean(), 2) if len(fal) else 0.0,
         "CPU média (m)": round(cpu_t.mean(), 0) if len(cpu_t) else float("nan"),
         "CPU máx. (m)": round(cpu_t.max(), 0) if len(cpu_t) else float("nan"),
         "memória máx. (Mi)": round(mem_t.max(), 0) if len(mem_t) else float("nan"),
@@ -153,7 +155,7 @@ def marcar_fases(ax, rotulos=False):
 
 def grafico_app(todos, app):
     fig, axs = plt.subplots(5, 1, figsize=(8, 10.5), sharex=True)
-    titulos = ["Latência p95 (s)", "Vazão (req/s)", "CPU usada, soma dos pods (milicores)",
+    titulos = ["Latência p95 das respostas 200 (s)", "Vazão de respostas 200 (req/s)", "CPU usada, soma dos pods (milicores)",
                "Memória usada, soma dos pods (MiB)", "Réplicas prontas"]
     for cen, dados in todos.items():
         lat, rec, rep = series(dados, app)
@@ -172,9 +174,10 @@ def grafico_app(todos, app):
     axs[4].yaxis.get_major_locator().set_params(integer=True)
     axs[-1].set_xlabel("segundos desde o início da carga")
     axs[-1].set_xlim(-30, 420)
-    axs[0].legend(loc="upper left", ncols=3, bbox_to_anchor=(0, 1.32))
-    fig.suptitle(app, x=0.01, ha="left", fontsize=12, color=TEXTO)
-    fig.tight_layout()
+    fig.suptitle(app, x=0.01, y=0.995, ha="left", fontsize=12, color=TEXTO)
+    fig.tight_layout(rect=(0, 0, 1, 0.955))
+    h, l = axs[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper right", ncols=3, bbox_to_anchor=(0.99, 1.0))
     fig.savefig(SAIDA / f"{app}.png", dpi=150)
     plt.close(fig)
 

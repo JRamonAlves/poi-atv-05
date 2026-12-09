@@ -22,8 +22,8 @@ cliente -> IP do LB:porta -> IP da VM:NodePort -> Service -> Pod
 
 - [x] metrics-server e VPA instalados: [docs/08-autoscaling.md](docs/08-autoscaling.md)
 - [x] Políticas de HPA e VPA
-- [ ] Experimentos e coleta de métricas
-- [ ] Gráficos, análise e conclusões
+- [x] Experimentos e coleta de métricas
+- [x] Gráficos, análise e conclusões
 
 ## Acesso
 

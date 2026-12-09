@@ -158,3 +158,119 @@ uv run --no-project --with pandas --with matplotlib --with tabulate python anali
 - **Uma execução por cenário:** sem repetições, as diferenças pequenas podem ser ruído.
 - **Janela curta para o VPA:** o recommender usa um histograma com meia-vida de 24 h.
   Em minutos, a recomendação tem pouca confiança e faixa larga.
+
+## 8.4 Execução
+
+Os três cenários rodaram em sequência em 2026-12-09, de 00:27 a 00:53 (horário da VM, UTC),
+sem erros do k6. A pasta de cada cenário em `resultados/` tem os dados brutos e o log.
+
+## 8.5 Resultados
+
+Tabela completa: [`resultados/resumo.md`](../resultados/resumo.md). Latência e vazão
+consideram só as respostas HTTP 200; as falhas aparecem em colunas separadas. O
+"pico" é a janela de 240 a 300 s, com 12 a 16 VUs por aplicação.
+
+| Aplicação | Cenário | Vazão no pico (req/s) | p95 no pico (s) | Falhas | Réplicas máx. | Requests ao final (CPU / mem.) |
+|---|---|---|---|---|---|---|
+| `api-cpu-bound` | Sem autoscaling | 1,43 | 11,81 | 0 | 1 | 500m / 256Mi |
+| `api-cpu-bound` | HPA | **3,52** | **5,27** | 0 | 3 | 500m / 256Mi |
+| `api-cpu-bound` | VPA | 1,55 | 10,68 | 3.318 | 1 | 1000m / 335Mi |
+| `api-io-bound` | Sem autoscaling | 13,60 | 3,55 | 0 | 1 | 250m / 128Mi |
+| `api-io-bound` | HPA | 24,92 | 1,76 | 0 | 1 | 250m / 128Mi |
+| `api-io-bound` | VPA | 25,53 | 1,37 | 1.494 | 1 | 100m / 250Mi |
+| `api-memory-bound` | Sem autoscaling | 55,78 | 0,37 | 0 | 1 | 250m / 128Mi |
+| `api-memory-bound` | HPA | 101,78 | 0,26 | 0 | 3 | 250m / 128Mi |
+| `api-memory-bound` | VPA | **124,48** | **0,18** | 0 | 1 | 1000m / 335Mi |
+
+### Gráficos
+
+Cada figura mostra, ao longo do teste, a latência p95, a vazão, a CPU e a memória usadas
+(soma dos pods) e as réplicas prontas, com os três cenários sobrepostos.
+
+![api-cpu-bound](../resultados/graficos/api-cpu-bound.png)
+
+![api-io-bound](../resultados/graficos/api-io-bound.png)
+
+![api-memory-bound](../resultados/graficos/api-memory-bound.png)
+
+Comparação na janela de pico:
+
+![Comparativo no pico](../resultados/graficos/comparativo-pico.png)
+
+Recomendações do VPA ao longo do teste (linha cheia: alvo; faixa: limites inferior e
+superior; tracejado: request do pod em execução):
+
+![Recomendações do VPA](../resultados/graficos/vpa-recomendacoes.png)
+
+## 8.6 Análise
+
+### HPA
+
+- **`api-cpu-bound`:** foi o maior ganho do HPA. A CPU chegou a 74% do request aos ~20 s
+  de carga, e o HPA subiu para 2 réplicas aos ~45 s e para 3 aos ~65 s. No pico, a vazão
+  foi 2,5 vezes a da linha de base (3,52 contra 1,43 req/s), e o p95 caiu de 11,8 s para
+  5,3 s. O uvicorn usa um só processo, e cada pod fica preso a 1 CPU (o limit). Só mais
+  pods aumentam a capacidade. Mesmo com 3 réplicas, a utilização seguiu acima de 100% do
+  request: o HPA parou no máximo de 3.
+- **`api-memory-bound`:** também chegou a 3 réplicas, e a vazão no pico subiu 82%
+  (101,8 contra 55,8 req/s). Quem disparou a escala foi a CPU: o Node.js preenche os
+  16 MiB em um só núcleo. A memória usada (soma) passou de 600 MiB com 3 pods.
+- **`api-io-bound`:** o HPA nunca escalou. A CPU ficou em torno de 10% do request, longe
+  da meta de 40%, e a memória abaixo de 70%. O gargalo dessa aplicação é o `fsync`, que
+  não aparece nas métricas de CPU e memória. A melhora em relação à linha de base vem de
+  fatores externos ao HPA, como a disputa de CPU e disco com as outras aplicações, e não
+  deve ser atribuída a ele.
+
+### VPA
+
+- **Recomendações:** o recommender gerou a primeira recomendação cerca de 30 s depois de
+  criado o VPA. Para `api-cpu-bound` e `api-memory-bound`, o alvo de CPU foi direto ao
+  máximo permitido (1 CPU), porque as duas usavam toda a CPU disponível. Para a
+  `api-io-bound`, o VPA **reduziu** a CPU para o mínimo (100m) e aumentou a memória para
+  250Mi.
+- **Aplicação (`Recreate`):** como os requests estavam fora da faixa recomendada, o updater
+  removeu os três pods entre 37 e 46 s de carga. Os novos pods nasceram com os valores
+  recomendados. O VPA também escalou o limit na mesma proporção: na `api-memory-bound`,
+  request de 1 CPU e limit de 4 CPUs (proporção 1:4 do manifesto).
+- **Indisponibilidade:** com uma réplica, cada recriação deixa a aplicação sem pod pronto
+  por cerca de 20 s. A `api-cpu-bound` teve 3.318 falhas, e a `api-io-bound` 1.494, quase
+  todas em poucos segundos: sem pod pronto, cada VU recebe recusa de conexão na hora e
+  tenta de novo. O número de falhas mede a agressividade do gerador, não a duração da
+  queda.
+- **`api-memory-bound`:** teve o melhor resultado entre todos os cenários (124,5 req/s e
+  p95 de 0,18 s no pico). O limit de 4 CPUs deixou o processo usar mais CPU. Não houve
+  falhas registradas na troca do pod.
+- **`api-cpu-bound`:** o VPA não ajudou. O request subiu para 1 CPU, mas o processo único
+  do uvicorn não usa mais que um núcleo. A vazão no pico (1,55 req/s) ficou igual à da
+  linha de base, e a aplicação ainda pagou pela queda na troca do pod.
+- **Recomendação seguinte não aplicada:** aos ~140 s, o alvo de memória da
+  `api-memory-bound` subiu de 335Mi para 454Mi, mas o pod não foi recriado: o request
+  continuava dentro da faixa recomendada.
+
+### Comparação
+
+| | HPA | VPA |
+|---|---|---|
+| Ajusta | número de pods | requests e limits de cada pod |
+| Reação | em segundos, sem interromper o serviço | exige recriar o pod (modo `Recreate`), com queda se houver 1 réplica |
+| Melhor caso | aplicação limitada por CPU e de processo único (`api-cpu-bound`) | aplicação que usa mais CPU se o limit permitir (`api-memory-bound`) |
+| Não ajuda | gargalo fora de CPU e memória (`api-io-bound`) | aplicação que não usa mais núcleos (`api-cpu-bound`) |
+| Recursos | 3 pods reservam 3 vezes o request | 1 pod, com request e limit maiores; reduz o que sobra (CPU da `api-io-bound`) |
+
+## 8.7 Conclusões
+
+1. **O HPA foi o mecanismo mais eficaz para a carga variável.** Ele escalou as duas
+   aplicações limitadas por CPU sem interromper o serviço e reduziu a latência p95 no pico
+   em 55% (`api-cpu-bound`) e 30% (`api-memory-bound`).
+2. **O HPA depende de a métrica refletir o gargalo.** Na `api-io-bound`, o gargalo é o disco,
+   e o HPA por CPU e memória não reagiu.
+3. **O VPA corrige o dimensionamento, mas com custo.** Ele identificou corretamente que
+   duas aplicações precisavam de mais CPU e que a `api-io-bound` precisava de menos. Em
+   modo `Recreate` e com uma réplica, cada ajuste derrubou a aplicação por cerca de 20 s.
+4. **O efeito do VPA depende da aplicação.** Mais CPU só ajudou a `api-memory-bound`;
+   a `api-cpu-bound`, de processo único, não aproveitou o núcleo extra.
+5. **HPA e VPA não devem atuar sobre as mesmas métricas ao mesmo tempo.** Uma combinação
+   possível é usar o VPA em modo `Off` para descobrir os requests e o HPA para a escala.
+
+As limitações estão em 8.3: as aplicações rodaram ao mesmo tempo, o gerador de carga
+ficou na mesma VM e houve uma execução por cenário.
