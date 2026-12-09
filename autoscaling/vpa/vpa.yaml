@@ -3,7 +3,7 @@ kind: VerticalPodAutoscaler
 metadata:
   name: api-cpu-bound
   labels:
-    politica: v2-recreate
+    politica: vpa
 spec:
   targetRef:
     apiVersion: apps/v1
@@ -28,7 +28,7 @@ kind: VerticalPodAutoscaler
 metadata:
   name: api-io-bound
   labels:
-    politica: v2-recreate
+    politica: vpa
 spec:
   targetRef:
     apiVersion: apps/v1
@@ -53,7 +53,7 @@ kind: VerticalPodAutoscaler
 metadata:
   name: api-memory-bound
   labels:
-    politica: v2-recreate
+    politica: vpa
 spec:
   targetRef:
     apiVersion: apps/v1

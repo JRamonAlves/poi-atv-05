@@ -3,7 +3,7 @@ kind: HorizontalPodAutoscaler
 metadata:
   name: api-cpu-bound
   labels:
-    politica: h2-agressiva
+    politica: hpa
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
@@ -43,7 +43,7 @@ kind: HorizontalPodAutoscaler
 metadata:
   name: api-io-bound
   labels:
-    politica: h2-agressiva
+    politica: hpa
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
@@ -83,7 +83,7 @@ kind: HorizontalPodAutoscaler
 metadata:
   name: api-memory-bound
   labels:
-    politica: h2-agressiva
+    politica: hpa
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
